@@ -1,0 +1,462 @@
+{
+  "eval_dir": "/path/to/autodl-tmp/b_results/v2_105_train",
+  "metadata": {
+    "label": "v2_105_train",
+    "model_path": "/path/to/autodl-tmp/hf_ckpts/realman_7d_red_0908_v2_lora_global_step_60000",
+    "norm_path": "/path/to/lingbot-vla/assets/norm_stats/realman_7d_red_0908_merged.json",
+    "data_path": "/path/to/autodl-tmp/data/机械臂轨迹数据/V2_VLA_dataset",
+    "episodes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "starts": [
+      0,
+      100,
+      200
+    ],
+    "use_length": 50,
+    "phase_shift": 300,
+    "block_shift_px": 60,
+    "n_selected_episodes": 105,
+    "n_paired_episodes": 104,
+    "pair_shift": 52,
+    "n_chunks": 315,
+    "n_block_samples": 307
+  },
+  "overall": {
+    "label": "all",
+    "n_chunks": 315,
+    "n_episodes": 105,
+    "normal_arm_mae": 3.463893103140372,
+    "static_arm_mae": 3.076313459986732,
+    "error_ratio": 1.1259883455294284,
+    "error_ratio_interval": [
+      1.074495986963309,
+      1.1810994406836586
+    ],
+    "normal_gripper_mae": 444.9988985770089,
+    "static_gripper_mae": 401.7142857142857,
+    "gripper_error_ratio": 1.10774974752456,
+    "normal_motion_abs_mean": 1.9263651917614635,
+    "demo_motion_abs_mean": 3.0763134519872626,
+    "pred_close_rate": 0.10476190476190476,
+    "true_close_rate": 0.12380952380952381,
+    "missed_crossing_chunks": 14,
+    "false_crossing_chunks": 8,
+    "gray_error_ratio": 1.277633998264991,
+    "gray_error_ratio_interval": [
+      1.2195162218112763,
+      1.3414905526526373
+    ],
+    "gray_pred_change_abs_mean": 1.5564830380299735,
+    "image_swap_error_ratio": 1.147062709939355,
+    "image_swap_error_ratio_interval": [
+      1.0939091128968625,
+      1.2011006179230581
+    ],
+    "image_swap_pred_change_abs_mean": 0.7118927169209107,
+    "state_swap_error_ratio": 1.2965590141553187,
+    "state_swap_error_ratio_interval": [
+      1.2436353904871047,
+      1.3500279547684852
+    ],
+    "state_swap_pred_change_abs_mean": 13.81714169260783,
+    "phase_swap_error_ratio": 1.1956245570266861,
+    "phase_swap_error_ratio_interval": [
+      1.1425404648675463,
+      1.253027671033668
+    ],
+    "phase_swap_pred_change_abs_mean": 0.9661648310720921,
+    "image_following_coefficient": 0.007937044308823821,
+    "image_following_coefficient_interval": [
+      -0.005700858478755537,
+      0.02169977728277171
+    ],
+    "state_following_coefficient": 0.1472507273831404,
+    "state_following_coefficient_interval": [
+      0.10398411303911681,
+      0.1922025877935358
+    ],
+    "phase_following_coefficient": 0.031172704774833415,
+    "phase_following_coefficient_interval": [
+      0.014237042521605523,
+      0.047896461426337876
+    ],
+    "state_swap_difference_abs_mean": 14.343349336049496,
+    "block_shift": {
+      "n_samples": 307,
+      "n_episodes": 92,
+      "predicted_change_abs_mean": 0.4976642618034678,
+      "normal_end_increment_abs_mean": 3.3302464250729993,
+      "expected_change_abs_mean": 0.7595644355141165,
+      "projection_coefficient": 0.022891442917312863,
+      "projection_coefficient_interval": [
+        -0.051502461230723766,
+        0.10964145162287149
+      ]
+    }
+  },
+  "by_start": {
+    "0": {
+      "label": "start_0",
+      "n_chunks": 105,
+      "n_episodes": 105,
+      "normal_arm_mae": 3.556749945504325,
+      "static_arm_mae": 3.177448489098322,
+      "error_ratio": 1.1193729678726088,
+      "error_ratio_interval": [
+        1.0633177483010712,
+        1.1812916752525364
+      ],
+      "normal_gripper_mae": 97.8541734561012,
+      "static_gripper_mae": 0.0,
+      "gripper_error_ratio": null,
+      "normal_motion_abs_mean": 1.1346688803462754,
+      "demo_motion_abs_mean": 3.1774484864724357,
+      "pred_close_rate": 0.009523809523809525,
+      "true_close_rate": 0.009523809523809525,
+      "missed_crossing_chunks": 0,
+      "false_crossing_chunks": 0,
+      "gray_error_ratio": 1.3912976574100737,
+      "gray_error_ratio_interval": [
+        1.297359845593076,
+        1.4968694686649713
+      ],
+      "gray_pred_change_abs_mean": 1.5866627598802248,
+      "image_swap_error_ratio": 1.1171797760671134,
+      "image_swap_error_ratio_interval": [
+        1.063739260626698,
+        1.1736166363601792
+      ],
+      "image_swap_pred_change_abs_mean": 0.4543885599750166,
+      "state_swap_error_ratio": 1.1672843728200324,
+      "state_swap_error_ratio_interval": [
+        1.105180908745175,
+        1.2354768204305784
+      ],
+      "state_swap_pred_change_abs_mean": 12.794976990956526,
+      "phase_swap_error_ratio": 1.2408876874467385,
+      "phase_swap_error_ratio_interval": [
+        1.1629383818681587,
+        1.3286049790402978
+      ],
+      "phase_swap_pred_change_abs_mean": 0.9131061578080768,
+      "image_following_coefficient": -0.000888073356221365,
+      "image_following_coefficient_interval": [
+        -0.01195395538490637,
+        0.009645180513326907
+      ],
+      "state_following_coefficient": 0.017813812318735855,
+      "state_following_coefficient_interval": [
+        0.0038032880116406526,
+        0.03289355533644918
+      ],
+      "phase_following_coefficient": 0.014334056223639875,
+      "phase_following_coefficient_interval": [
+        -0.007486267400288562,
+        0.03353658227730354
+      ],
+      "state_swap_difference_abs_mean": 12.840189053462101,
+      "block_regression": {
+        "n_demonstrations": 92,
+        "expected_delta_abs_mean_deg": 0.43261773529364644,
+        "r2_by_joint": [
+          0.000907817657341714,
+          0.02981393851832126,
+          0.016231362831242935,
+          0.012044129371694856,
+          0.004380648011950594,
+          0.0038055293517632593
+        ],
+        "r2_mean": 0.011197237623719103
+      },
+      "block_shift": {
+        "n_samples": 152,
+        "n_episodes": 76,
+        "predicted_change_abs_mean": 0.41865963640769843,
+        "normal_end_increment_abs_mean": 2.4723232730634903,
+        "expected_change_abs_mean": 0.4326177352936464,
+        "projection_coefficient": 0.09723382103454425,
+        "projection_coefficient_interval": [
+          -0.03104966717341389,
+          0.23362936696156186
+        ]
+      }
+    },
+    "100": {
+      "label": "start_100",
+      "n_chunks": 105,
+      "n_episodes": 105,
+      "normal_arm_mae": 3.6873888225252665,
+      "static_arm_mae": 3.432981890057761,
+      "error_ratio": 1.074106692261993,
+      "error_ratio_interval": [
+        0.9775167861308677,
+        1.1773310833024715
+      ],
+      "normal_gripper_mae": 343.23943117559526,
+      "static_gripper_mae": 303.42857142857144,
+      "gripper_error_ratio": 1.1312033984129786,
+      "normal_motion_abs_mean": 2.3129437186178707,
+      "demo_motion_abs_mean": 3.4329818797253426,
+      "pred_close_rate": 0.047619047619047616,
+      "true_close_rate": 0.06666666666666667,
+      "missed_crossing_chunks": 3,
+      "false_crossing_chunks": 1,
+      "gray_error_ratio": 1.147084058729026,
+      "gray_error_ratio_interval": [
+        1.052129260352583,
+        1.2458719882951177
+      ],
+      "gray_pred_change_abs_mean": 1.6406825521872157,
+      "image_swap_error_ratio": 1.1047245561007324,
+      "image_swap_error_ratio_interval": [
+        1.005980144025404,
+        1.2157023379937382
+      ],
+      "image_swap_pred_change_abs_mean": 0.9927218718310962,
+      "state_swap_error_ratio": 1.2899299649447047,
+      "state_swap_error_ratio_interval": [
+        1.1852739272932296,
+        1.4028212951984134
+      ],
+      "state_swap_pred_change_abs_mean": 14.05111648944708,
+      "phase_swap_error_ratio": 1.1084045852337616,
+      "phase_swap_error_ratio_interval": [
+        1.0161577912789002,
+        1.214970341418816
+      ],
+      "phase_swap_pred_change_abs_mean": 1.0533328085428193,
+      "image_following_coefficient": 0.00979693848270825,
+      "image_following_coefficient_interval": [
+        -0.024374943118086863,
+        0.04344421097431111
+      ],
+      "state_following_coefficient": 0.28146492200353473,
+      "state_following_coefficient_interval": [
+        0.21551852478936476,
+        0.34665110372631497
+      ],
+      "phase_following_coefficient": 0.024298877267107156,
+      "phase_following_coefficient_interval": [
+        -0.014470525359905083,
+        0.06454659719076306
+      ],
+      "state_swap_difference_abs_mean": 15.139028760103079,
+      "block_regression": {
+        "n_demonstrations": 92,
+        "expected_delta_abs_mean_deg": 0.7788128448619814,
+        "r2_by_joint": [
+          0.018726277222401166,
+          0.0003160348076862718,
+          0.0050326296646902025,
+          0.006641955081399531,
+          9.660256755505969e-05,
+          0.020298459684177872
+        ],
+        "r2_mean": 0.008518659837985018
+      },
+      "block_shift": {
+        "n_samples": 95,
+        "n_episodes": 50,
+        "predicted_change_abs_mean": 0.6507001461167085,
+        "normal_end_increment_abs_mean": 4.24155053904182,
+        "expected_change_abs_mean": 0.7788128448619814,
+        "projection_coefficient": 0.03608545313510802,
+        "projection_coefficient_interval": [
+          -0.13970142223894688,
+          0.2479900650422342
+        ]
+      }
+    },
+    "200": {
+      "label": "start_200",
+      "n_chunks": 105,
+      "n_episodes": 105,
+      "normal_arm_mae": 3.1475405413915234,
+      "static_arm_mae": 2.6185100008041142,
+      "error_ratio": 1.2020349513368103,
+      "error_ratio_interval": [
+        1.0865312913322092,
+        1.3264888481126316
+      ],
+      "normal_gripper_mae": 893.9030910993303,
+      "static_gripper_mae": 901.7142857142857,
+      "gripper_error_ratio": 0.9913373950721345,
+      "normal_motion_abs_mean": 2.331482976320244,
+      "demo_motion_abs_mean": 2.6185099897640094,
+      "pred_close_rate": 0.2571428571428571,
+      "true_close_rate": 0.29523809523809524,
+      "missed_crossing_chunks": 11,
+      "false_crossing_chunks": 7,
+      "gray_error_ratio": 1.3108647883450182,
+      "gray_error_ratio_interval": [
+        1.2083953118706714,
+        1.4224923621860293
+      ],
+      "gray_pred_change_abs_mean": 1.44210380202248,
+      "image_swap_error_ratio": 1.2385868706971892,
+      "image_swap_error_ratio_interval": [
+        1.1120648517519756,
+        1.3724734724021523
+      ],
+      "image_swap_pred_change_abs_mean": 0.6885677189566195,
+      "state_swap_error_ratio": 1.461914304795015,
+      "state_swap_error_ratio_interval": [
+        1.3327839770902408,
+        1.5888102283952725
+      ],
+      "state_swap_pred_change_abs_mean": 14.605331597419886,
+      "phase_swap_error_ratio": 1.2550489312714355,
+      "phase_swap_error_ratio_interval": [
+        1.1376384520107867,
+        1.3803400430571857
+      ],
+      "phase_swap_pred_change_abs_mean": 0.9320555268653802,
+      "image_following_coefficient": 0.019545450333352636,
+      "image_following_coefficient_interval": [
+        0.007574339189791989,
+        0.033510158661067865
+      ],
+      "state_following_coefficient": 0.198207588604445,
+      "state_following_coefficient_interval": [
+        0.10422562634499559,
+        0.30531957512108265
+      ],
+      "phase_following_coefficient": 0.04925467292084203,
+      "phase_following_coefficient_interval": [
+        0.02930761405277202,
+        0.07329293894874246
+      ],
+      "state_swap_difference_abs_mean": 15.050830194583305,
+      "block_regression": {
+        "n_demonstrations": 92,
+        "expected_delta_abs_mean_deg": 1.5573527612718543,
+        "r2_by_joint": [
+          0.022208443068225225,
+          0.05022398502007164,
+          0.005083838138173369,
+          0.05820815043731975,
+          0.04017077929437052,
+          0.02335222037688711
+        ],
+        "r2_mean": 0.03320790272250793
+      },
+      "block_shift": {
+        "n_samples": 60,
+        "n_episodes": 31,
+        "predicted_change_abs_mean": 0.4555024959767858,
+        "normal_end_increment_abs_mean": 4.060753563046456,
+        "expected_change_abs_mean": 1.5573527612718547,
+        "projection_coefficient": -0.0018980400603459406,
+        "projection_coefficient_interval": [
+          -0.04604186899278546,
+          0.04072365455860546
+        ]
+      }
+    }
+  }
+}

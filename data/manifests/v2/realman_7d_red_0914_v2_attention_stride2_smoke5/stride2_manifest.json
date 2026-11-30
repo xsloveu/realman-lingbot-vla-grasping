@@ -1,0 +1,41 @@
+{
+    "source_dataset": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/realman_7d_red_0914_merged_v2_attention",
+    "output_dataset": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/realman_7d_red_0914_v2_attention_stride2_smoke5",
+    "episodes": 5,
+    "stride": 2,
+    "source_fps": 30,
+    "output_fps": 15,
+    "total_frames": 1500,
+    "episodes_detail": [
+        {
+            "episode": "episode_000000",
+            "source_rows": 600,
+            "output_rows": 300,
+            "output_video_frames": 300
+        },
+        {
+            "episode": "episode_000001",
+            "source_rows": 600,
+            "output_rows": 300,
+            "output_video_frames": 300
+        },
+        {
+            "episode": "episode_000002",
+            "source_rows": 600,
+            "output_rows": 300,
+            "output_video_frames": 300
+        },
+        {
+            "episode": "episode_000003",
+            "source_rows": 600,
+            "output_rows": 300,
+            "output_video_frames": 300
+        },
+        {
+            "episode": "episode_000004",
+            "source_rows": 600,
+            "output_rows": 300,
+            "output_video_frames": 300
+        }
+    ]
+}

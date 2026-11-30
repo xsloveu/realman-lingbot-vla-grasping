@@ -1,0 +1,632 @@
+[
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000000.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000000.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000001.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000001.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000002.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000002.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000003.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000003.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000004.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000004.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000005.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000005.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000006.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000006.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000007.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000007.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000008.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000008.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000009.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000009.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000010.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000010.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000011.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000011.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000012.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000012.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000013.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000013.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000014.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000014.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000015.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000015.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000016.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000016.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000017.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000017.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000018.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000018.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000019.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000019.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000020.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000020.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000021.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000021.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000022.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000022.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000023.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000023.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000024.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000024.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000025.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000025.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000026.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000026.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000027.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000027.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000028.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000028.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000029.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000029.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000030.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000030.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000031.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000031.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000032.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000032.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000033.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000033.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000034.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000034.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000035.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000035.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000036.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000036.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000037.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000037.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000038.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000038.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000039.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000039.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000040.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000040.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000041.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000041.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000042.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000042.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000043.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000043.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000044.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000044.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000045.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000045.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000046.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000046.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000047.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000047.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000048.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000048.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000049.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000049.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000050.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000050.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000051.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000051.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000052.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000052.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000053.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000053.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000054.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000054.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000055.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000055.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000056.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000056.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000057.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000057.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000058.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000058.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000059.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000059.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000060.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000060.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000061.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000061.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000062.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000062.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000063.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000063.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000064.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000064.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000065.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000065.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000066.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000066.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000067.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000067.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000068.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000068.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000069.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000069.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000070.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000070.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000071.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000071.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000072.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000072.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000073.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000073.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000074.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000074.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000075.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000075.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000076.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000076.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000077.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000077.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000078.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000078.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000079.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000079.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000080.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000080.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000081.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000081.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000082.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000082.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000083.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000083.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000084.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000084.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000085.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000085.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000086.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000086.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000087.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000087.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000088.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000088.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000089.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000089.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000090.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000090.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000091.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000091.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000092.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000092.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000093.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000093.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000094.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000094.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000095.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000095.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000096.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000096.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000097.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000097.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000098.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000098.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000099.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000099.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000100.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000100.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000101.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000101.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000102.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000102.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000103.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000103.mp4"
+  },
+  {
+    "video": "/path/to/robort_vla/cangku/dataset/机械臂轨迹/realman_7d_red_0908_merged/videos/chunk-000/observation.images.front/episode_000104.mp4",
+    "frames_expected": 600,
+    "frames_processed": 600,
+    "output_video": "/path/to/robort_vla/cangku/dataset/V2_VLA_dataset/videos/chunk-000/observation.images.front/episode_000104.mp4"
+  }
+]

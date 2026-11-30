@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*
+secrets*
+
+# Experiment outputs and intermediate files
+/outputs/
+wandb/
+lightning_logs/
+infer_logs/
+debug_qwen_vision_*/
+*.log
+*.jsonl
+
+# Large datasets and model files
+data/raw/
+data/processed/
+/datasets/
+hf_ckpts/
+/weights/
+/checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.engine
+
+# Media and archives
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Deliberately tracked small compressed logs
+!experiments/**/*.log.gz
+!experiments/**/*.jsonl.gz
+
+# Private blind-review material
+experiments/d_blind_review/generated_workbooks/
+experiments/d_blind_review/completed_ratings/
+experiments/d_blind_review/results/
+blind_mapping_PRIVATE.csv
+Rater*_完成_*.xlsx
+

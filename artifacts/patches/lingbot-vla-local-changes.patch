@@ -1,0 +1,1081 @@
+diff --git a/deploy/lingbot_vla_policy.py b/deploy/lingbot_vla_policy.py
+index d7aec1e..42a11cf 100644
+--- a/deploy/lingbot_vla_policy.py
++++ b/deploy/lingbot_vla_policy.py
+@@ -130,9 +130,21 @@ class LingbotVLAServer:
+         use_fp32=False,
+         robot_norm_path: str = None,
+         num_denoising_step=10,
+-        use_compile=False
++        use_compile=False,
++        debug_vision_dir: str | None = None,
++        debug_save_every: int = 0,
++        debug_qwen_vision: bool = False,
++        debug_qwen_prompt: str = "Describe the robot scene. Identify visible blocks by color, the gripper, and the most relevant target for the instruction.",
+     ) -> None:
+         assert not (use_bf16 and use_fp32), 'Bfloat16 or Float32!!!'
++        self.debug_vision_dir = Path(debug_vision_dir) if debug_vision_dir else None
++        self.debug_save_every = int(debug_save_every or 0)
++        self.debug_qwen_vision = bool(debug_qwen_vision)
++        self.debug_qwen_prompt = debug_qwen_prompt
++        self.debug_qwen_model = None
++        self.debug_qwen_processor = None
++        if self.debug_vision_dir is not None:
++            self.debug_vision_dir.mkdir(parents=True, exist_ok=True)
+         self.adaptive_ensemble_alpha = adaptive_ensemble_alpha
+         self.action_ensemble_horizon = action_ensemble_horizon
+         self.use_length = use_length
+@@ -177,6 +189,27 @@ class LingbotVLAServer:
+         
+         qwen_config = AutoConfig.from_pretrained(base_model_path)
+         config = merge_qwen_config(config, qwen_config)
++        config.__dict__.update(missing_config_kwargs)
++        model_config = training_config.get("model", {})
++        train_config = training_config.get("train", {})
++        infer_defaults = {
++            "resize_imgs_with_padding": train_config.get("resize_imgs_with_padding", [224, 224]),
++            "adapt_to_pi_aloha": train_config.get("adapt_to_pi_aloha", False),
++            "use_delta_joint_actions_aloha": train_config.get("use_delta_joint_actions_aloha", False),
++            "num_steps": train_config.get("num_steps", 10),
++            "train_state_proj": train_config.get("train_state_proj", True),
++            "freeze_vision_encoder": train_config.get("freeze_vision_encoder", True),
++            "train_expert_only": train_config.get("train_expert_only", False),
++            "adanorm_time": model_config.get("adanorm_time", True),
++            "split_gate_liner": model_config.get("split_gate_liner", False),
++            "nosplit_gate_liner": model_config.get("nosplit_gate_liner", False),
++            "separate_time_proj": model_config.get("separate_time_proj", False),
++            "final_norm_adanorm": model_config.get("final_norm_adanorm", False),
++            "norm_qkv": train_config.get("norm_qkv", False),
++        }
++        for key, value in infer_defaults.items():
++            if not hasattr(config, key):
++                setattr(config, key, value)
+ 
+         # load processors
+         if 'vocab_size' in training_config['model'] and training_config['model']['vocab_size'] != 0:
+@@ -200,20 +233,30 @@ class LingbotVLAServer:
+             with safe_open(file_path, framework="pt", device="cpu") as f:
+                 for key in f.keys():
+                     merged_weights[key] = f.get_tensor(key)
+-        policy.load_state_dict(merged_weights, strict=True)
++        print('DEBUG before load_state_dict', flush=True)
++        policy.load_state_dict(merged_weights, strict=True, assign=True)
++        print('DEBUG after load_state_dict before cuda', flush=True)
+         policy.cuda()
++        print('DEBUG after policy.cuda', flush=True)
+         
+-        if self.use_compile:
++        print(f'DEBUG use_compile={self.use_compile}; torch.compile disabled for websocket inference', flush=True)
++        if False and self.use_compile:
+             policy.model.qwenvl_with_expert = torch.compile(policy.model.qwenvl_with_expert)
+ 
++        print('DEBUG before robot_norm_path check', flush=True)
+         if self.robot_norm_path is None:
+             self.robot_norm_path = data_config.norm_stats_file
++        print(f'DEBUG robot_norm_path={self.robot_norm_path}', flush=True)
+ 
++        print('DEBUG before policy.feature_transform None', flush=True)
+         policy.feature_transform = None
++        print('DEBUG after policy.feature_transform None', flush=True)
+         self.data_config = data_config
++        print('DEBUG after self.data_config', flush=True)
+         self.config = config
++        print('DEBUG after self.config', flush=True)
+ 
+-        print('Model initialized ... ')
++        print('Model initialized ... ', flush=True)
+ 
+         return policy
+ 
+@@ -246,6 +289,84 @@ class LingbotVLAServer:
+             img_resized = np.transpose(np.array(img_pil), (2,0,1))  # (3,224,224)
+             observation[image_feature] = img_resized / 255.
+ 
++    def _get_debug_qwen(self):
++        if self.debug_qwen_model is not None:
++            return self.debug_qwen_model, self.debug_qwen_processor
++        from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
++        base_model_path = os.environ.get('QWEN25_PATH', 'Qwen/Qwen2.5-VL-3B-Instruct')
++        print(f"Loading debug Qwen2.5-VL model from: {base_model_path}")
++        self.debug_qwen_processor = AutoProcessor.from_pretrained(base_model_path, local_files_only=True)
++        self.debug_qwen_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
++            base_model_path,
++            torch_dtype=torch.bfloat16,
++            device_map='cuda',
++            local_files_only=True,
++        ).eval()
++        return self.debug_qwen_model, self.debug_qwen_processor
++
++    @torch.no_grad()
++    def _describe_image_with_qwen(self, image: np.ndarray, task: str | None = None) -> str:
++        model, processor = self._get_debug_qwen()
++        img = Image.fromarray(image.astype(np.uint8)).convert('RGB')
++        prompt = self.debug_qwen_prompt
++        if task:
++            prompt = f"Task: {task}\n{prompt}"
++        messages = [
++            {
++                "role": "user",
++                "content": [
++                    {"type": "image"},
++                    {"type": "text", "text": prompt},
++                ],
++            }
++        ]
++        text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
++        inputs = processor(text=[text], images=[img], return_tensors='pt')
++        inputs = {k: v.to(model.device) if hasattr(v, 'to') else v for k, v in inputs.items()}
++        generated_ids = model.generate(**inputs, max_new_tokens=96, do_sample=False)
++        input_len = inputs['input_ids'].shape[1]
++        generated_trimmed = generated_ids[:, input_len:]
++        return processor.batch_decode(generated_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0].strip()
++
++    def _maybe_save_debug_vision(self, observation: dict, action_chunk: dict) -> None:
++        if self.debug_vision_dir is None or self.debug_save_every <= 0:
++            return
++        if self.global_step % self.debug_save_every != 0:
++            return
++        image_keys = []
++        if self.vla.feature_transform is not None:
++            image_keys = list(self.vla.feature_transform.org_features.get('images', []))
++        if not image_keys:
++            image_keys = [k for k, v in observation.items() if k.startswith('observation.images.') and isinstance(v, np.ndarray)]
++        debug_info = {
++            'global_step': int(self.global_step),
++            'task': observation.get('task') or observation.get('instruction') or observation.get('language_instruction'),
++            'image_keys': image_keys,
++            'action_keys': list(action_chunk.keys()),
++        }
++        for key, value in action_chunk.items():
++            if isinstance(value, np.ndarray):
++                debug_info[f'{key}_shape'] = list(value.shape)
++                if value.size:
++                    debug_info[f'{key}_first'] = value[0].tolist()
++        for image_key in image_keys:
++            image = observation.get(image_key)
++            if isinstance(image, np.ndarray) and image.ndim == 3 and image.shape[-1] == 3:
++                safe_key = image_key.replace('.', '_').replace('/', '_')
++                image_path = self.debug_vision_dir / f'server_recv_{self.global_step:05d}_{safe_key}.jpg'
++                Image.fromarray(image.astype(np.uint8)).save(image_path, quality=92)
++                debug_info[f'{image_key}_saved'] = str(image_path)
++                if self.debug_qwen_vision:
++                    try:
++                        debug_info[f'{image_key}_qwen_text'] = self._describe_image_with_qwen(image, debug_info.get('task'))
++                    except Exception as exc:
++                        debug_info[f'{image_key}_qwen_error'] = repr(exc)
++                break
++        json_path = self.debug_vision_dir / f'server_recv_{self.global_step:05d}.json'
++        with open(json_path, 'w', encoding='utf-8') as f:
++            json.dump(debug_info, f, ensure_ascii=False, indent=2)
++        action_chunk['server_debug'] = debug_info
++
+     def infer(self, observation):
+         """Generates an action with the VLA policy."""
+ 
+@@ -277,6 +398,7 @@ class LingbotVLAServer:
+                 assert self.use_length <= output[output_key].shape[0]
+                 action_length = self.use_length if self.use_length > 0 else output[output_key].shape[0]
+                 action_chunk[output_key] = output[output_key][ :action_length,:].float().cpu().numpy()
++        self._maybe_save_debug_vision(observation, action_chunk)
+         self.global_step+=1
+         return action_chunk
+ 
+@@ -304,10 +426,24 @@ def main():
+     parser.add_argument('--norm_path',   type=str, default=None, help='norm file path of training data')
+     parser.add_argument("--num_denoising_step", type=int, default=10, help="num of denoising step")
+     parser.add_argument("--use_compile", action='store_true', help="use torch compile or not")
++    parser.add_argument('--debug_vision_dir', type=str, default=None, help='Save server received image and debug json to this directory')
++    parser.add_argument('--debug_save_every', type=int, default=0, help='Save one debug record every N inference requests; 0 disables')
++    parser.add_argument('--debug_qwen_vision', action='store_true', help='Also run Qwen2.5-VL captioning on the received image for debugging')
++    parser.add_argument('--debug_qwen_prompt', type=str, default='Describe the robot scene. Identify visible blocks by color, the gripper, and the most relevant target for the instruction.')
+ 
+     args = parser.parse_args()
+ 
+-    model = LingbotVLAServer(args.model_path, use_length=args.use_length, robot_norm_path=args.norm_path, num_denoising_step=args.num_denoising_step, use_compile=args.use_compile)
++    model = LingbotVLAServer(
++        args.model_path,
++        use_length=args.use_length,
++        robot_norm_path=args.norm_path,
++        num_denoising_step=args.num_denoising_step,
++        use_compile=args.use_compile,
++        debug_vision_dir=args.debug_vision_dir,
++        debug_save_every=args.debug_save_every,
++        debug_qwen_vision=args.debug_qwen_vision,
++        debug_qwen_prompt=args.debug_qwen_prompt,
++    )
+     model_server = WebsocketPolicyServer(model, port=args.port)
+     model_server.serve_forever()
+ 
+diff --git a/install.sh b/install.sh
+index 5fe5919..a6e304e 100644
+--- a/install.sh
++++ b/install.sh
+@@ -4,4 +4,4 @@ git submodule update --init --recursive --remote
+ pip install -e .
+ pip install -e ./lingbotvla/models/vla/vision_models/lingbot-depth/ --no-deps
+ pip install -e ./lingbotvla/models/vla/vision_models/MoGe/
+-pip install flash-attn==2.8.3 --no-build-isolation
+\ No newline at end of file
++#pip install flash-attn==2.8.3 --no-build-isolation
+\ No newline at end of file
+diff --git a/lingbotvla/data/vla_data/base_dataset.py b/lingbotvla/data/vla_data/base_dataset.py
+index 6774f16..0a91f47 100644
+--- a/lingbotvla/data/vla_data/base_dataset.py
++++ b/lingbotvla/data/vla_data/base_dataset.py
+@@ -41,6 +41,7 @@ class LeRobotDataset(BaseLeRobotDataset):
+     ):
+         super().__init__(repo_id, **kwargs)
+         self.load_image = load_image
++        self._absolute_to_relative_idx = getattr(self, "_absolute_to_relative_idx", None)
+ 
+     def _query_hf_dataset(self, query_indices: dict[str, list[int]]) -> dict:
+         """
+@@ -95,7 +96,10 @@ class LeRobotDataset(BaseLeRobotDataset):
+                 item[cam] = self.image_transforms(item[cam])
+         # Add task as a string
+         task_idx = item["task_index"].item()
+-        item["task"] = self.meta.tasks.iloc[task_idx].name
++        if isinstance(self.meta.tasks, dict):
++            item["task"] = self.meta.tasks[task_idx]
++        else:
++            item["task"] = self.meta.tasks.iloc[task_idx].name
+ 
+         return item
+         
+@@ -149,7 +153,10 @@ class VLADataset(Dataset):
+             load_image=load_image
+         )
+         
+-        self.task_mapping = dict(zip(self.dataset_meta.tasks['task_index'], self.dataset_meta.tasks.index))
++        if isinstance(self.dataset_meta.tasks, dict):
++            self.task_mapping = {task_index: task for task_index, task in self.dataset_meta.tasks.items()}
++        else:
++            self.task_mapping = dict(zip(self.dataset_meta.tasks['task_index'], self.dataset_meta.tasks.index))
+ 
+     def __len__(self):
+         return len(self.dataset)
+@@ -195,4 +202,4 @@ class VLADataset(Dataset):
+         raise RuntimeError(
+             f"Failed to fetch a valid item starting from idx={idx} after {attempts} attempts. "
+             f"Last error: {repr(last_err)}"
+-        )
+\ No newline at end of file
++        )
+diff --git a/lingbotvla/data/vla_data/utils.py b/lingbotvla/data/vla_data/utils.py
+index 9e4a923..b62a569 100644
+--- a/lingbotvla/data/vla_data/utils.py
++++ b/lingbotvla/data/vla_data/utils.py
+@@ -24,7 +24,10 @@ class FeatureInfo(BaseModel):
+         joints= []
+         joints_max_dim = {}
+         for s in joints_info:
+-            joint_info = ast.literal_eval(s)
++            if isinstance(s, dict):
++                joint_info = s
++            else:
++                joint_info = ast.literal_eval(s)
+             joint = next(iter(joint_info.keys()))
+             if joint_info[joint] == 0: continue
+ 
+diff --git a/lingbotvla/models/vla/pi0/modeling_lingbot_vla.py b/lingbotvla/models/vla/pi0/modeling_lingbot_vla.py
+index 4e40980..134480f 100644
+--- a/lingbotvla/models/vla/pi0/modeling_lingbot_vla.py
++++ b/lingbotvla/models/vla/pi0/modeling_lingbot_vla.py
+@@ -1097,13 +1097,13 @@ class QwenvlWithExpertModel(PreTrainedModel):
+         if self.config.vocab_size != 0 and self.config.vocab_size != 257152 and vlm_config.vocab_size != self.config.vocab_size:
+             vlm_config.vocab_size = self.config.vocab_size
+         
+-        vlm_config._attn_implementation = 'flash_attention_2'
+-        self.qwenvl = Qwen2_5_VLForConditionalGeneration._from_config(vlm_config, use_flash_attention_2=True)
++        vlm_config._attn_implementation = 'eager'
++        self.qwenvl = Qwen2_5_VLForConditionalGeneration._from_config(vlm_config, attn_implementation="eager")
+         if self.config.use_lm_head:
+             self.qwenvl.tie_weights()
+         self.config.qwen_expert_config.norm_qkv = self.config.norm_qkv
+-        self.config.qwen_expert_config._attn_implementation = 'flash_attention_2'
+-        self.qwen_expert = Qwen2ForCausalLM._from_config(self.config.qwen_expert_config, use_flash_attention_2=True, eval=eval)
++        self.config.qwen_expert_config._attn_implementation = 'eager'
++        self.qwen_expert = Qwen2ForCausalLM._from_config(self.config.qwen_expert_config, attn_implementation="eager", eval=eval)
+ 
+         self.rotary_pos_emb = None
+         self.window_index = None
+@@ -1616,7 +1616,9 @@ class FlowMatching(nn.Module):
+     def embed_suffix(self, state, noisy_actions, timestep):
+         bsize = state.shape[0] # state_bs = img_bs
+         device = state.device
+-        dtype = state.dtype
++        dtype = self.state_proj.weight.dtype
++        state = state.to(dtype=dtype)
++        noisy_actions = noisy_actions.to(dtype=self.action_in_proj.weight.dtype)
+         # embed state
+         state_emb = self.state_proj(state) # torch.Size([state_bs, 1024])
+ 
+@@ -1902,4 +1904,4 @@ class FlowMatching(nn.Module):
+ 
+ ModelClass = LingbotVlaPolicy
+ 
+-__all__ = ["LingbotVlaPolicy", "Qwen2_5_VLForConditionalGeneration", "Qwen2_5_VLModel", "Qwen2ForCausalLM", "Qwen2_5_VLPreTrainedModel"]
+\ No newline at end of file
++__all__ = ["LingbotVlaPolicy", "Qwen2_5_VLForConditionalGeneration", "Qwen2_5_VLModel", "Qwen2ForCausalLM", "Qwen2_5_VLPreTrainedModel"]
+diff --git a/lingbotvla/models/vla/pi0/qwenvl_in_vla.py b/lingbotvla/models/vla/pi0/qwenvl_in_vla.py
+index 661aa21..008f385 100644
+--- a/lingbotvla/models/vla/pi0/qwenvl_in_vla.py
++++ b/lingbotvla/models/vla/pi0/qwenvl_in_vla.py
+@@ -232,6 +232,12 @@ class Qwen2_5_VLVisionFlashAttention2(nn.Module):
+         return attn_output
+ 
+ 
++
++def rotate_half(x):
++    x1 = x[..., : x.shape[-1] // 2]
++    x2 = x[..., x.shape[-1] // 2 :]
++    return torch.cat((-x2, x1), dim=-1)
++
+ def apply_rotary_pos_emb_vision(
+     q: torch.Tensor, k: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor
+ ) -> Tuple[torch.Tensor, torch.Tensor]:
+@@ -1322,7 +1328,7 @@ class Qwen2_5_VLForConditionalGeneration(Qwen2_5_VLPreTrainedModel, GenerationMi
+ 
+     def __init__(self, config, **kwargs):
+         super().__init__(config)
+-        self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config, use_flash_attention_2=True)
++        self.visual = Qwen2_5_VisionTransformerPretrainedModel._from_config(config.vision_config, attn_implementation="eager")
+         self.model = Qwen2_5_VLModel(config)
+         self.vocab_size = config.vocab_size
+         self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=False)
+diff --git a/lingbotvla/models/vla/vision_models/MoGe b/lingbotvla/models/vla/vision_models/MoGe
+index 0744441..925b8ed 160000
+--- a/lingbotvla/models/vla/vision_models/MoGe
++++ b/lingbotvla/models/vla/vision_models/MoGe
+@@ -1 +1 @@
+-Subproject commit 07444410f1e33f402353b99d6ccd26bd31e469e8
++Subproject commit 925b8ed835a7a9cdb7578ba15c658a0afc969030-dirty
+diff --git a/lingbotvla/models/vla/vision_models/lingbot-depth b/lingbotvla/models/vla/vision_models/lingbot-depth
+index dd0f913..f3a237e 160000
+--- a/lingbotvla/models/vla/vision_models/lingbot-depth
++++ b/lingbotvla/models/vla/vision_models/lingbot-depth
+@@ -1 +1 @@
+-Subproject commit dd0f91328f21145951a6a4a376abf80a126a9f40
++Subproject commit f3a237e434ae987bc38281476d6cfb5df3e4d739-dirty
+diff --git a/lingbotvla/utils/arguments.py b/lingbotvla/utils/arguments.py
+index 8a506fe..48db158 100644
+--- a/lingbotvla/utils/arguments.py
++++ b/lingbotvla/utils/arguments.py
+@@ -427,6 +427,10 @@ class TrainingArguments:
+         default=0,
+         metadata={"help": "Number of steps between two checkpoint saves."},
+     )
++    checkpoint_keep_limit: int = field(
++        default=0,
++        metadata={"help": "Maximum number of distributed checkpoints to keep. 0 disables cleanup."},
++    )
+     save_epochs: int = field(
+         default=1,
+         metadata={"help": "Number of epochs between two checkpoint saves."},
+@@ -559,6 +563,34 @@ class TrainingArguments:
+         default=False,
+         metadata={"help": "Whether or not to freeze the VLM."},
+     )
++    enable_lora: bool = field(
++        default=False,
++        metadata={"help": "Whether to enable LoRA fine-tuning."},
++    )
++    lora_scope: str = field(
++        default="qwen_expert",
++        metadata={"help": "Comma-separated module scopes for LoRA, e.g. qwen_expert or qwenvl,qwen_expert."},
++    )
++    lora_rank: int = field(
++        default=8,
++        metadata={"help": "LoRA rank."},
++    )
++    lora_alpha: int = field(
++        default=16,
++        metadata={"help": "LoRA alpha."},
++    )
++    lora_target_modules: str = field(
++        default="q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj",
++        metadata={"help": "Comma-separated target module names for LoRA."},
++    )
++    lora_train_action_heads: bool = field(
++        default=True,
++        metadata={"help": "Keep VLA state/action projection heads trainable with LoRA."},
++    )
++    pretrained_lora_path: str | None = field(
++        default=None,
++        metadata={"help": "Optional path to pretrained LoRA weights."},
++    )
+     train_state_proj: bool = field(
+         default=True,
+         metadata={"help": "Whether train state proj."},
+diff --git a/lingbotvla/utils/lora_utils.py b/lingbotvla/utils/lora_utils.py
+index ac16fdc..ef92516 100644
+--- a/lingbotvla/utils/lora_utils.py
++++ b/lingbotvla/utils/lora_utils.py
+@@ -46,9 +46,10 @@ def add_lora_to_model(
+         target_modules=lora_target_modules.split(","),
+     )
+ 
+-    for lora_target_module in lora_config.target_modules:
+-        if lora_target_module not in lora_target_modules_support:
+-            raise ValueError(f"lora_target_module {lora_target_module} not in lora_target_modules_support")
++    if lora_target_modules_support is not None:
++        for lora_target_module in lora_config.target_modules:
++            if lora_target_module not in lora_target_modules_support:
++                raise ValueError(f"lora_target_module {lora_target_module} not in lora_target_modules_support")
+ 
+     model = inject_adapter_in_model(lora_config, model)
+     for param in model.parameters():
+@@ -73,6 +74,9 @@ def add_lora_to_model(
+         )
+ 
+ 
++
++    return model
++
+ def load_state_dict(file_path, torch_dtype=None):
+     if file_path.endswith(".safetensors"):
+         return load_state_dict_from_safetensors(file_path, torch_dtype=torch_dtype)
+diff --git a/scripts/mereg_dcp_to_hf.py b/scripts/mereg_dcp_to_hf.py
+index 8882c1d..2b749a4 100644
+--- a/scripts/mereg_dcp_to_hf.py
++++ b/scripts/mereg_dcp_to_hf.py
+@@ -3,7 +3,7 @@ import os
+ 
+ from transformers import AutoConfig, AutoProcessor
+ 
+-from lingbotvla.checkpoint import bytecheckpoint_ckpt_to_state_dict
++from lingbotvla.checkpoint import bytecheckpoint_ckpt_to_state_dict, dcp_to_torch_state_dict, ckpt_to_state_dict
+ from lingbotvla.models import save_model_weights
+ from lingbotvla.utils import helper
+ 
+@@ -11,16 +11,17 @@ from lingbotvla.utils import helper
+ logger = helper.create_logger(__name__)
+ 
+ 
+-def merge_to_hf_pt(load_dir: str, save_path: str, model_assets_dir: str = None):
+-    # save model in huggingface's format
+-    state_dict = bytecheckpoint_ckpt_to_state_dict(
+-        save_checkpoint_path=load_dir,
+-        output_dir=save_path,
+-    )
++def merge_to_hf_pt(load_dir: str, save_path: str, model_assets_dir: str = None, ckpt_manager: str = "dcp"):
++    if ckpt_manager == "dcp":
++        state_dict = dcp_to_torch_state_dict(load_dir)
++    elif ckpt_manager == "bytecheckpoint":
++        state_dict = bytecheckpoint_ckpt_to_state_dict(save_checkpoint_path=load_dir, output_dir=save_path)
++    else:
++        state_dict = ckpt_to_state_dict(load_dir, ckpt_manager=ckpt_manager)
++
+     if model_assets_dir is not None:
+         config = AutoConfig.from_pretrained(model_assets_dir)
+         processor = AutoProcessor.from_pretrained(model_assets_dir, trust_remote_code=True)
+-
+         save_model_weights(save_path, state_dict, model_assets=[config, processor])
+     else:
+         save_model_weights(save_path, state_dict)
+@@ -31,10 +32,14 @@ if __name__ == "__main__":
+     parser.add_argument("--load-dir", type=str, required=True)
+     parser.add_argument("--save-dir", type=str, default=None)
+     parser.add_argument("--model_assets_dir", type=str, default=None)
++    parser.add_argument("--ckpt-manager", type=str, default="dcp", choices=["dcp", "bytecheckpoint", "native"])
++    parser.add_argument("--training-config", type=str, default=None)
+     args = parser.parse_args()
+     load_dir = args.load_dir
+     save_dir = os.path.join(load_dir, "hf_ckpt") if args.save_dir is None else args.save_dir
+-    model_assets_dir = args.model_assets_dir
+     logger.info(f"Merge Args: {args}")
+-    merge_to_hf_pt(load_dir, save_dir, model_assets_dir)
++    merge_to_hf_pt(load_dir, save_dir, args.model_assets_dir, args.ckpt_manager)
++    if args.training_config:
++        import shutil
++        shutil.copy2(args.training_config, os.path.join(save_dir, "lingbotvla_cli.yaml"))
+     logger.info(f"Merge to hf pt success! Save to: {save_dir}")
+diff --git a/tasks/vla/train_lingbotvla.py b/tasks/vla/train_lingbotvla.py
+index e9bb100..257ba48 100644
+--- a/tasks/vla/train_lingbotvla.py
++++ b/tasks/vla/train_lingbotvla.py
+@@ -1,7 +1,9 @@
+ import json
++import numbers
+ from copy import deepcopy
+ import os
+ import re
++import shutil
+ import time
+ from dataclasses import asdict, dataclass, field
+ from functools import partial
+@@ -27,6 +29,7 @@ from lingbotvla.distributed.torch_parallelize import build_parallelize_model
+ from lingbotvla.models import build_foundation_model, build_processor, save_model_assets, save_model_weights, build_tokenizer
+ from lingbotvla.optim import build_lr_scheduler, build_optimizer
+ from lingbotvla.utils import helper
++from lingbotvla.utils.lora_utils import add_lora_to_model
+ from lingbotvla.utils.arguments import DataArguments, ModelArguments, TrainingArguments, parse_args, save_args
+ from lingbotvla.utils.dist_utils import all_reduce
+ 
+@@ -36,6 +39,159 @@ from lingbotvla.models.vla.vision_models.module_utils import build_depth_model,
+ 
+ logger = helper.create_logger(__name__)
+ 
++
++def get_host_memory_status() -> Dict[str, float]:
++    values: Dict[str, float] = {}
++    try:
++        with open("/proc/meminfo", "r", encoding="utf-8") as f:
++            for line in f:
++                key, raw_value = line.split(":", 1)
++                values[key] = float(raw_value.strip().split()[0]) * 1024
++    except Exception:
++        return {}
++
++    mem_total = values.get("MemTotal", 0.0)
++    mem_available = values.get("MemAvailable", 0.0)
++    swap_total = values.get("SwapTotal", 0.0)
++    swap_free = values.get("SwapFree", 0.0)
++    total = mem_total + swap_total
++    available = mem_available + swap_free
++    return {
++        "mem_total_gb": mem_total / 1024**3,
++        "mem_available_gb": mem_available / 1024**3,
++        "swap_total_gb": swap_total / 1024**3,
++        "swap_free_gb": swap_free / 1024**3,
++        "used_ratio": (total - available) / total if total > 0 else 0.0,
++    }
++
++
++def should_stop_for_host_memory(status: Dict[str, float]) -> bool:
++    if not status:
++        return False
++    min_mem_gb = float(os.environ.get("MIN_RUNTIME_MEM_AVAILABLE_GB", "1.5"))
++    min_swap_gb = float(os.environ.get("MIN_RUNTIME_SWAP_FREE_GB", os.environ.get("MIN_SWAP_FREE_GB", "2.0")))
++    swap_low = min_swap_gb > 0 and status["swap_free_gb"] < min_swap_gb
++    return status["used_ratio"] >= 0.92 or status["mem_available_gb"] < min_mem_gb or swap_low
++
++def prune_old_checkpoints(checkpoint_root: str, keep_limit: int) -> None:
++    if keep_limit is None or keep_limit < 0 or not os.path.isdir(checkpoint_root):
++        return
++
++    pattern = re.compile(r"global_step_(\d+)$")
++    checkpoint_root_abs = os.path.abspath(checkpoint_root)
++    checkpoints = []
++    for dirname in os.listdir(checkpoint_root_abs):
++        match = pattern.fullmatch(dirname)
++        if not match:
++            continue
++        path = os.path.abspath(os.path.join(checkpoint_root_abs, dirname))
++        if not os.path.isdir(path):
++            continue
++        if os.path.commonpath([checkpoint_root_abs, path]) != checkpoint_root_abs:
++            continue
++        checkpoints.append((int(match.group(1)), path))
++
++    checkpoints.sort(key=lambda item: item[0], reverse=True)
++    for step, path in checkpoints[keep_limit:]:
++        try:
++            shutil.rmtree(path)
++            logger.info_rank0(f"Removed old checkpoint global_step_{step} at {path}")
++        except Exception as e:
++            logger.info_rank0(f"Failed to remove old checkpoint {path}: {e}")
++
++
++
++def get_trainable_state_dict(model: "torch.nn.Module") -> Dict[str, "torch.Tensor"]:
++    state = {}
++    for name, param in model.named_parameters():
++        if param.requires_grad:
++            state[name] = param.detach().cpu().clone()
++    return state
++
++
++def find_lora_checkpoints(checkpoint_root: str) -> List[str]:
++    if not os.path.isdir(checkpoint_root):
++        return []
++    pattern = re.compile(r"global_step_(\d+)$")
++    checkpoints = []
++    for dirname in os.listdir(checkpoint_root):
++        match = pattern.fullmatch(dirname)
++        if not match:
++            continue
++        path = os.path.join(checkpoint_root, dirname)
++        if os.path.isfile(os.path.join(path, "lora_train_state.pt")):
++            checkpoints.append((int(match.group(1)), path))
++    checkpoints.sort(key=lambda item: item[0], reverse=True)
++    return [path for _, path in checkpoints]
++
++
++def save_lora_checkpoint(
++    checkpoint_root: str,
++    model: "torch.nn.Module",
++    optimizer: "torch.optim.Optimizer",
++    lr_scheduler: Any,
++    train_dataloader: Any,
++    environ_meter: Any,
++    global_step: int,
++    keep_limit: int,
++) -> str:
++    checkpoint_path = os.path.join(checkpoint_root, f"global_step_{global_step}")
++    tmp_path = checkpoint_path + ".tmp"
++    if os.path.isdir(tmp_path):
++        shutil.rmtree(tmp_path)
++    os.makedirs(tmp_path, exist_ok=True)
++    state = {
++        "global_step": global_step,
++        "model_trainable": get_trainable_state_dict(model),
++        "optimizer": optimizer.state_dict(),
++        "lr_scheduler": lr_scheduler.state_dict(),
++        "train_dataloader": train_dataloader.state_dict(),
++        "environ_meter": environ_meter.state_dict(),
++        "torch_rng_state": torch.get_rng_state(),
++    }
++    torch.save(state, os.path.join(tmp_path, "lora_train_state.pt"))
++    if os.path.isdir(checkpoint_path):
++        shutil.rmtree(checkpoint_path)
++    os.replace(tmp_path, checkpoint_path)
++    prune_old_checkpoints(checkpoint_root, keep_limit)
++    return checkpoint_path
++
++
++def load_lora_checkpoint(
++    checkpoint_path: str,
++    model: "torch.nn.Module",
++    optimizer: "torch.optim.Optimizer",
++    lr_scheduler: Any,
++    train_dataloader: Any,
++    environ_meter: Any,
++    resume_dataloader_state: bool,
++) -> int:
++    state_path = os.path.join(checkpoint_path, "lora_train_state.pt")
++    state = torch.load(state_path, map_location="cpu", weights_only=False)
++    missing_keys, unexpected_keys = model.load_state_dict(state["model_trainable"], strict=False)
++    optimizer.load_state_dict(state["optimizer"])
++    lr_scheduler.load_state_dict(state["lr_scheduler"])
++    if resume_dataloader_state and "train_dataloader" in state:
++        train_dataloader.load_state_dict(state["train_dataloader"])
++    if "environ_meter" in state:
++        environ_meter.load_state_dict(state["environ_meter"])
++    if "torch_rng_state" in state:
++        torch.set_rng_state(state["torch_rng_state"])
++    logger.info_rank0(
++        f"Loaded LoRA checkpoint from {checkpoint_path}; "
++        f"missing_keys={len(missing_keys)}, unexpected_keys={len(unexpected_keys)}"
++    )
++    return int(state["global_step"])
++
++def json_scalar(value):
++    if isinstance(value, torch.Tensor):
++        if value.numel() == 1:
++            return value.detach().cpu().item()
++        return value.detach().cpu().tolist()
++    if isinstance(value, numbers.Number):
++        return value
++    return value
++
+ def get_param_groups(model: "torch.nn.Module", default_lr: float, vit_lr: float):
+     vit_params, other_params = [], []
+     for name, param in model.named_parameters():
+@@ -113,6 +269,65 @@ def main():
+             moge_model = torch.compile(moge_model)
+             morgbd_model = torch.compile(morgbd_model)
+         os.makedirs(args.train.align_params['visual_dir'], exist_ok=True)
++    if args.train.enable_lora:
++        logger.info_rank0(
++            f"Enable LoRA: scope={args.train.lora_scope}, rank={args.train.lora_rank}, "
++            f"alpha={args.train.lora_alpha}, targets={args.train.lora_target_modules}"
++        )
++        for param in model.parameters():
++            param.requires_grad = False
++
++        def resolve_lora_scope(root_model, scope: str):
++            target_module = root_model
++            for part in scope.split("."):
++                if not hasattr(target_module, part):
++                    matches = [(name, module) for name, module in root_model.named_modules() if name.endswith(scope)]
++                    if len(matches) == 1:
++                        return matches[0][1], None, None, matches[0][0]
++                    available = [name for name, _ in root_model.named_modules() if name.endswith(scope)][:10]
++                    raise AttributeError(f"LoRA scope '{scope}' not found. Candidate suffix matches: {available}")
++                parent = target_module
++                target_module = getattr(target_module, part)
++            parts = scope.split(".")
++            parent = root_model
++            for part in parts[:-1]:
++                parent = getattr(parent, part)
++            return target_module, parent, parts[-1], scope
++
++        lora_scopes = [scope.strip() for scope in args.train.lora_scope.split(",") if scope.strip()]
++        for scope in lora_scopes:
++            target_module, parent, attr_name, resolved_name = resolve_lora_scope(model, scope)
++            logger.info_rank0(f"Apply LoRA to module: {resolved_name}")
++            patched_module = add_lora_to_model(
++                target_module,
++                lora_rank=args.train.lora_rank,
++                lora_alpha=args.train.lora_alpha,
++                lora_target_modules=args.train.lora_target_modules,
++                pretrained_lora_path=args.train.pretrained_lora_path,
++                lora_target_modules_support=None,
++            )
++            if patched_module is not None and parent is not None and attr_name is not None:
++                setattr(parent, attr_name, patched_module)
++
++        if args.train.lora_train_action_heads:
++            trainable_keywords = (
++                "state_proj",
++                "action_in_proj",
++                "action_out_proj",
++                "time_mlp",
++                "action_time_mlp",
++            )
++            for name, param in model.named_parameters():
++                if any(keyword in name for keyword in trainable_keywords):
++                    param.requires_grad = True
++
++        trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
++        total_params = sum(p.numel() for p in model.parameters())
++        logger.info_rank0(
++            f"LoRA trainable params: {trainable_params:,} / {total_params:,} "
++            f"({trainable_params / max(total_params, 1):.4%})"
++        )
++
+     model_config = model.config
+     helper.print_device_mem_info("VRAM usage after building model")
+ 
+@@ -263,7 +478,35 @@ def main():
+                 load_checkpoint_path = candidates[0]
+             else:
+                 logger.info_rank0(f"No checkpoints in {args.train.output_dir} now!")
+-    if candidates:
++    if args.train.enable_lora and (args.train.load_checkpoint_path or args.train.enable_resume):
++        if args.train.load_checkpoint_path:
++            candidates = [args.train.load_checkpoint_path]
++        else:
++            candidates = find_lora_checkpoints(args.train.save_checkpoint_path)
++        if candidates:
++            loaded = False
++            for cp in candidates:
++                try:
++                    global_step = load_lora_checkpoint(
++                        cp, model, optimizer, lr_scheduler, train_dataloader, environ_meter,
++                        args.train.resume_dataloader_state,
++                    )
++                    start_epoch = global_step // args.train.train_steps
++                    start_step = global_step % args.train.train_steps
++                    if start_step == 0:
++                        iter(train_dataloader)
++                    dist.barrier()
++                    logger.info_rank0(f"Load LoRA checkpoint from {cp} successfully!")
++                    loaded = True
++                    break
++                except Exception as e:
++                    logger.info_rank0(f"Failed to load LoRA checkpoint {cp}: {repr(e)}. Trying older one...")
++            if not loaded:
++                logger.info_rank0("Starting LoRA training from scratch. No valid LoRA checkpoint could be loaded.")
++        else:
++            logger.info_rank0(f"No LoRA checkpoints in {args.train.output_dir} now!")
++            logger.info_rank0("Starting LoRA training from scratch.")
++    elif candidates:
+         last_err = None
+         loaded = False
+         for cp in candidates:
+@@ -386,6 +629,8 @@ def main():
+             optimizer.step()
+             lr_scheduler.step()
+             optimizer.zero_grad()
++            if args.train.empty_cache_steps > 0 and global_step % args.train.empty_cache_steps == 0:
++                helper.empty_cache()
+             if hasattr(grad_norm, "full_tensor"):
+                 grad_norm = grad_norm.full_tensor().item()
+ 
+@@ -440,10 +685,10 @@ def main():
+                 loss_record = {
+                     "step": global_step,
+                     "epoch": epoch + 1,
+-                    "loss": total_loss,
+-                    "grad_norm": grad_norm,
+-                    "lr": lr,
+-                    "step_time": delta_time
++                    "loss": json_scalar(total_loss),
++                    "grad_norm": json_scalar(grad_norm),
++                    "lr": json_scalar(lr),
++                    "step_time": json_scalar(delta_time)
+                 }
+                 loss_file_path = os.path.join(args.train.save_checkpoint_path, "loss.jsonl")
+                 try:
+@@ -455,6 +700,33 @@ def main():
+ 
+             if args.train.save_steps and global_step % args.train.save_steps == 0:
+                 helper.empty_cache()
++                if args.train.enable_lora:
++                    if args.train.global_rank == 0:
++                        save_checkpoint_path = save_lora_checkpoint(
++                            args.train.save_checkpoint_path, model, optimizer, lr_scheduler,
++                            train_dataloader, environ_meter, global_step, args.train.checkpoint_keep_limit,
++                        )
++                        logger.info_rank0(f"LoRA checkpoint saved at {save_checkpoint_path} successfully!")
++                    dist.barrier()
++                    host_mem_after_lora_save = get_host_memory_status()
++                    if host_mem_after_lora_save:
++                        logger.info_rank0(
++                            "HostMem "
++                            f"MemAvail {host_mem_after_lora_save['mem_available_gb']:.2f}GB, "
++                            f"SwapFree {host_mem_after_lora_save['swap_free_gb']:.2f}GB, "
++                            f"UsedRatio {host_mem_after_lora_save['used_ratio']:.3f}"
++                        )
++                    if should_stop_for_host_memory(host_mem_after_lora_save):
++                        logger.info_rank0(
++                            "Host memory is close to exhaustion after LoRA checkpoint; stopping cleanly."
++                        )
++                        reached_max_steps = True
++                        break
++                    if args.train.max_steps is not None and global_step >= args.train.max_steps:
++                        logger.info_rank0(f"Reached max_steps={args.train.max_steps}, stopping training.")
++                        reached_max_steps = True
++                        break
++                    continue
+                 save_checkpoint_path = os.path.join(args.train.save_checkpoint_path, f"global_step_{global_step}")
+ 
+                 state = {
+@@ -468,9 +740,15 @@ def main():
+                         "torch_rng_state": torch.get_rng_state(),
+                     },
+                 }
++                if args.train.global_rank == 0 and args.train.checkpoint_keep_limit == 1:
++                    prune_old_checkpoints(args.train.save_checkpoint_path, 0)
++                dist.barrier()
+                 Checkpointer.save(args.train.save_checkpoint_path, state, global_steps=global_step)
+                 dist.barrier()
+                 logger.info_rank0(f"Distributed checkpoint saved at {save_checkpoint_path} successfully!")
++                if args.train.global_rank == 0:
++                    prune_old_checkpoints(args.train.save_checkpoint_path, args.train.checkpoint_keep_limit)
++                dist.barrier()
+                 if args.train.global_rank == 0:
+                     if args.train.save_hf_weights and save_checkpoint_path is not None:
+                         hf_weights_path = os.path.join(save_checkpoint_path, "hf_ckpt")
+@@ -486,6 +764,54 @@ def main():
+                         save_args(args, hf_weights_path)
+                         logger.info_rank0(f"Huggingface checkpoint saved at {hf_weights_path} successfully!")
+ 
++            host_mem = get_host_memory_status()
++            if host_mem:
++                logger.info_rank0(
++                    "HostMem "
++                    f"MemAvail {host_mem['mem_available_gb']:.2f}GB, "
++                    f"SwapFree {host_mem['swap_free_gb']:.2f}GB, "
++                    f"UsedRatio {host_mem['used_ratio']:.3f}"
++                )
++            if should_stop_for_host_memory(host_mem):
++                logger.info_rank0(
++                    "Host memory is close to exhaustion; saving a checkpoint and stopping cleanly "
++                    "to avoid WSL OOM killer."
++                )
++                helper.empty_cache()
++                save_checkpoint_path = os.path.join(args.train.save_checkpoint_path, f"global_step_{global_step}")
++                already_saved = args.train.save_steps and global_step % args.train.save_steps == 0
++                if args.train.enable_lora and not already_saved:
++                    if args.train.global_rank == 0:
++                        save_checkpoint_path = save_lora_checkpoint(
++                            args.train.save_checkpoint_path, model, optimizer, lr_scheduler,
++                            train_dataloader, environ_meter, global_step, args.train.checkpoint_keep_limit,
++                        )
++                        logger.info_rank0(f"LoRA checkpoint saved at {save_checkpoint_path} successfully!")
++                    dist.barrier()
++                elif not already_saved:
++                    state = {
++                        "model": model,
++                        "optimizer": optimizer,
++                        "extra_state": {
++                            "global_step": global_step,
++                            "lr_scheduler": lr_scheduler.state_dict(),
++                            "train_dataloader": train_dataloader.state_dict(),
++                            "environ_meter": environ_meter.state_dict(),
++                            "torch_rng_state": torch.get_rng_state(),
++                        },
++                    }
++                    if args.train.global_rank == 0 and args.train.checkpoint_keep_limit == 1:
++                        prune_old_checkpoints(args.train.save_checkpoint_path, 0)
++                    dist.barrier()
++                    Checkpointer.save(args.train.save_checkpoint_path, state, global_steps=global_step)
++                    dist.barrier()
++                    logger.info_rank0(f"Distributed checkpoint saved at {save_checkpoint_path} successfully!")
++                    if args.train.global_rank == 0:
++                        prune_old_checkpoints(args.train.save_checkpoint_path, args.train.checkpoint_keep_limit)
++                    dist.barrier()
++                reached_max_steps = True
++                break
++
+             # global max_steps early stop
+             if args.train.max_steps is not None and global_step >= args.train.max_steps:
+                 logger.info_rank0(f"Reached max_steps={args.train.max_steps}, stopping training.")
+@@ -498,8 +824,20 @@ def main():
+         helper.print_device_mem_info(f"VRAM usage after epoch {epoch + 1}")
+         if reached_max_steps:
+             # save checkpoint at max_steps if not already saved by save_steps
++            if not args.train.save_steps:
++                logger.info_rank0("Skipping max_steps checkpoint because save_steps=0.")
++                break
+             already_saved = args.train.save_steps and global_step % args.train.save_steps == 0
+-            if not already_saved:
++            if args.train.enable_lora and not already_saved:
++                helper.empty_cache()
++                if args.train.global_rank == 0:
++                    save_checkpoint_path = save_lora_checkpoint(
++                        args.train.save_checkpoint_path, model, optimizer, lr_scheduler,
++                        train_dataloader, environ_meter, global_step, args.train.checkpoint_keep_limit,
++                    )
++                    logger.info_rank0(f"LoRA checkpoint saved at {save_checkpoint_path} successfully!")
++                dist.barrier()
++            elif not already_saved:
+                 helper.empty_cache()
+                 save_checkpoint_path = os.path.join(args.train.save_checkpoint_path, f"global_step_{global_step}")
+                 state = {
+@@ -513,9 +851,15 @@ def main():
+                         "torch_rng_state": torch.get_rng_state(),
+                     },
+                 }
++                if args.train.global_rank == 0 and args.train.checkpoint_keep_limit == 1:
++                    prune_old_checkpoints(args.train.save_checkpoint_path, 0)
++                dist.barrier()
+                 Checkpointer.save(args.train.save_checkpoint_path, state, global_steps=global_step)
+                 dist.barrier()
+                 logger.info_rank0(f"Distributed checkpoint saved at {save_checkpoint_path} successfully!")
++                if args.train.global_rank == 0:
++                    prune_old_checkpoints(args.train.save_checkpoint_path, args.train.checkpoint_keep_limit)
++                dist.barrier()
+                 if args.train.global_rank == 0:
+                     if args.train.save_hf_weights:
+                         hf_weights_path = os.path.join(save_checkpoint_path, "hf_ckpt")
+@@ -533,6 +877,18 @@ def main():
+             break
+         if args.train.save_epochs and (epoch + 1) % args.train.save_epochs == 0:
+             helper.empty_cache()
++            if not args.train.save_steps:
++                logger.info_rank0("Skipping final checkpoint because save_steps=0.")
++                break
++            if args.train.enable_lora:
++                if args.train.global_rank == 0:
++                    save_checkpoint_path = save_lora_checkpoint(
++                        args.train.save_checkpoint_path, model, optimizer, lr_scheduler,
++                        train_dataloader, environ_meter, global_step, args.train.checkpoint_keep_limit,
++                    )
++                    logger.info_rank0(f"LoRA checkpoint saved at {save_checkpoint_path} successfully!")
++                dist.barrier()
++                continue
+             save_checkpoint_path = os.path.join(args.train.save_checkpoint_path, f"global_step_{global_step}")
+             state = {
+                 "model": model,
+@@ -545,9 +901,15 @@ def main():
+                     "torch_rng_state": torch.get_rng_state(),
+                 },
+             }
++            if args.train.global_rank == 0 and args.train.checkpoint_keep_limit == 1:
++                prune_old_checkpoints(args.train.save_checkpoint_path, 0)
++            dist.barrier()
+             Checkpointer.save(args.train.save_checkpoint_path, state, global_steps=global_step)
+             dist.barrier()
+             logger.info_rank0(f"Distributed checkpoint saved at {save_checkpoint_path} successfully!")
++            if args.train.global_rank == 0:
++                prune_old_checkpoints(args.train.save_checkpoint_path, args.train.checkpoint_keep_limit)
++            dist.barrier()
+             if args.train.global_rank == 0:
+                 if args.train.save_hf_weights and save_checkpoint_path is not None:
+                     hf_weights_path = os.path.join(save_checkpoint_path, "hf_ckpt")
+diff --git a/train.sh b/train.sh
+old mode 100644
+new mode 100755
+index 2e2a433..32ba1c0
+--- a/train.sh
++++ b/train.sh
+@@ -2,7 +2,68 @@
+ 
+ set -x
+ 
++PROJECT_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
++CONDA_SH="${CONDA_SH:-/root/miniconda3/etc/profile.d/conda.sh}"
++CONDA_ENV_NAME="${CONDA_ENV_NAME:-lingbotvla}"
++
++if [ "${SKIP_CONDA_ACTIVATE:-0}" != "1" ]; then
++  if [ -z "${CONDA_PREFIX:-}" ] || [ "$(basename "${CONDA_PREFIX}")" != "${CONDA_ENV_NAME}" ]; then
++    if [ ! -f "${CONDA_SH}" ]; then
++      echo "Conda setup not found at ${CONDA_SH}. Activate ${CONDA_ENV_NAME} before running." >&2
++      exit 2
++    fi
++    # shellcheck disable=SC1090
++    source "${CONDA_SH}"
++    conda activate "${CONDA_ENV_NAME}"
++  fi
++fi
++
++LEROBOT_SRC="${PROJECT_ROOT}/../lerobot/src"
++export PYTHONPATH="${PROJECT_ROOT}:${LEROBOT_SRC}${PYTHONPATH:+:${PYTHONPATH}}"
++export MPLCONFIGDIR="${MPLCONFIGDIR:-/tmp/matplotlib-${USER}}"
++mkdir -p "${MPLCONFIGDIR}"
++export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
+ export TOKENIZERS_PARALLELISM=false
++export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
++export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
++export MKL_NUM_THREADS="${MKL_NUM_THREADS:-1}"
++
++PYTHON_BIN=$(command -v python3)
++echo "Using Python: ${PYTHON_BIN}"
++"${PYTHON_BIN}" - <<'PY'
++import sys
++
++required = ("torch", "deepdiff")
++missing = []
++for name in required:
++    try:
++        __import__(name)
++    except Exception as exc:
++        missing.append(f"{name} ({exc})")
++if missing:
++    raise SystemExit("Missing required packages in active Python: " + ", ".join(missing))
++print("Python executable:", sys.executable)
++PY
++
++MIN_FREE_DISK_GB="${MIN_FREE_DISK_GB:-8}"
++DISK_CHECK_PATH="${DISK_CHECK_PATH:-${PROJECT_ROOT}}"
++FREE_DISK_GB=$(df -Pk "${DISK_CHECK_PATH}" | awk 'NR==2 {print int($4/1024/1024)}')
++if [ "${FREE_DISK_GB}" -lt "${MIN_FREE_DISK_GB}" ]; then
++  echo "Not enough disk space at ${DISK_CHECK_PATH}: ${FREE_DISK_GB}GB free, need at least ${MIN_FREE_DISK_GB}GB." >&2
++  exit 3
++fi
++echo "Disk preflight OK at ${DISK_CHECK_PATH}: ${FREE_DISK_GB}GB free."
++
++MIN_MEM_AVAILABLE_GB="${MIN_MEM_AVAILABLE_GB:-8}"
++MIN_SWAP_FREE_GB="${MIN_SWAP_FREE_GB:-4}"
++MEM_AVAILABLE_GB=$(awk '/MemAvailable/ {print int($2/1024/1024)}' /proc/meminfo)
++SWAP_FREE_GB=$(awk '/SwapFree/ {print int($2/1024/1024)}' /proc/meminfo)
++if [ "${MEM_AVAILABLE_GB}" -lt "${MIN_MEM_AVAILABLE_GB}" ] || [ "${SWAP_FREE_GB}" -lt "${MIN_SWAP_FREE_GB}" ]; then
++  echo "Not enough host memory: MemAvailable=${MEM_AVAILABLE_GB}GB, SwapFree=${SWAP_FREE_GB}GB." >&2
++  exit 4
++fi
++echo "Host memory preflight OK: MemAvailable=${MEM_AVAILABLE_GB}GB, SwapFree=${SWAP_FREE_GB}GB."
++
+ if [ -z "$CUDA_VISIBLE_DEVICES" ]; then
+   NPROC_PER_NODE=$(nvidia-smi -L | wc -l)
+ else
+@@ -10,6 +71,19 @@ else
+   NPROC_PER_NODE=$(echo $CUDA_VISIBLE_DEVICES | tr ',' '\n' | wc -l)
+ fi
+ echo "Using NPROC_PER_NODE=$NPROC_PER_NODE GPUs"
++MIN_GPU_FREE_MB="${MIN_GPU_FREE_MB:-10000}"
++if [ -n "${CUDA_VISIBLE_DEVICES:-}" ]; then
++  FIRST_GPU=$(echo "${CUDA_VISIBLE_DEVICES}" | cut -d',' -f1)
++  GPU_FREE_MB=$(nvidia-smi --id="${FIRST_GPU}" --query-gpu=memory.free --format=csv,noheader,nounits | head -1 | tr -d ' ')
++else
++  GPU_FREE_MB=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | head -1 | tr -d ' ')
++fi
++if [ "${GPU_FREE_MB}" -lt "${MIN_GPU_FREE_MB}" ]; then
++  echo "Not enough GPU memory: ${GPU_FREE_MB}MiB free, need at least ${MIN_GPU_FREE_MB}MiB." >&2
++  exit 5
++fi
++echo "GPU memory preflight OK: ${GPU_FREE_MB}MiB free."
++
+ NNODES=${NNODES:=1}
+ NPROC_PER_NODE=${NPROC_PER_NODE:=$NPROC_PER_NODE}
+ NODE_RANK=${NODE_RANK:=0}
+@@ -17,5 +91,5 @@ MASTER_ADDR=${MASTER_ADDR:=0.0.0.0}
+ MASTER_PORT=${MASTER_PORT:=62500}
+ 
+ 
+-torchrun --nnodes=$NNODES --nproc-per-node $NPROC_PER_NODE --node-rank $NODE_RANK \
++"${PYTHON_BIN}" -m torch.distributed.run --nnodes=$NNODES --nproc-per-node $NPROC_PER_NODE --node-rank $NODE_RANK \
+   --master-addr=$MASTER_ADDR --master-port=$MASTER_PORT $@ 2>&1 | tee log.txt

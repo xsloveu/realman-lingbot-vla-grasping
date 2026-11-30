@@ -1,0 +1,34 @@
+{
+  "type": "pi0",
+  "n_obs_steps": 1,
+  "normalization_mapping": {
+    "VISUAL": "IDENTITY",
+    "STATE": "MEAN_STD",
+    "ACTION": "MEAN_STD"
+  },
+  "input_features": {},
+  "output_features": {},
+  "device": "cpu",
+  "use_amp": false,
+  "push_to_hub": true,
+  "repo_id": null,
+  "private": null,
+  "tags": null,
+  "license": null,
+  "chunk_size": 50,
+  "n_action_steps": 50,
+  "max_state_dim": 75,
+  "max_action_dim": 75,
+  "empty_cameras": 0,
+  "tokenizer_max_length": 72,
+  "optimizer_lr": 2.5e-05,
+  "optimizer_betas": [
+    0.9,
+    0.95
+  ],
+  "optimizer_eps": 1e-08,
+  "optimizer_weight_decay": 1e-10,
+  "scheduler_warmup_steps": 1000,
+  "scheduler_decay_steps": 30000,
+  "scheduler_decay_lr": 2.5e-06
+}

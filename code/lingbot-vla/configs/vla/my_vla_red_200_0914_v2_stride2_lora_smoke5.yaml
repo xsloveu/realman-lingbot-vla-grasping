@@ -1,0 +1,56 @@
+model:
+  model_path: /path/to/autodl-tmp/data/models/lingbot-vla-4b
+  tokenizer_path: /path/to/autodl-tmp/data/models/Qwen2.5-VL-3B-Instruct
+data:
+  datasets_type: vla
+  data_name: my_robot
+  train_path: /path/to/autodl-tmp/data/机械臂轨迹数据/realman_7d_red_0914_v2_attention_stride2_smoke5
+  joints:
+  - arm.position: 6
+  - effector.position: 1
+  cameras:
+  - camera_front
+  num_workers: 0
+  prefetch_factor: 1
+  pin_memory: false
+  norm_type: meanstd
+  norm_stats_file: assets/norm_stats/realman_7d_red_200_0914_merged.json
+train:
+  output_dir: /path/to/autodl-tmp/output/realman_7d_red_0914_v2_attention_stride2_smoke5_lora
+  data_parallel_mode: fsdp2
+  enable_full_shard: false
+  module_fsdp_enable: true
+  use_compile: false
+  rmpad: false
+  rmpad_with_pos_ids: false
+  ulysses_parallel_size: 1
+  freeze_vision_encoder: true
+  tokenizer_max_length: 72
+  max_action_dim: 75
+  max_state_dim: 75
+  lr: 5.0e-05
+  lr_decay_style: constant
+  micro_batch_size: 1
+  gradient_accumulation_steps: 1
+  max_steps: 20
+  ckpt_manager: dcp
+  save_steps: 10
+  checkpoint_keep_limit: 2
+  save_epochs: 0
+  save_hf_weights: false
+  enable_mixed_precision: true
+  enable_fp32: false
+  enable_resume: false
+  empty_cache_steps: 1
+  enable_forward_prefetch: false
+  enable_gradient_checkpointing: true
+  enable_activation_offload: false
+  activation_gpu_limit: 0.0
+  use_cache: false
+  train_expert_only: true
+  enable_lora: true
+  lora_scope: qwen_expert
+  lora_rank: 8
+  lora_alpha: 16
+  lora_target_modules: q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj
+  lora_train_action_heads: true
