@@ -30,3 +30,7 @@ The V2 YOLO-Attention package. It contains preprocessing code, dataset builders,
 
 All checked-in scripts are reference implementations from the experiment environment. Adjust the `/path/to/...` variables to the deployment paths before running.
 
+## `client_vla/`
+
+Robot-side source recovered from the second WSL host. It includes the RealMan execution loop, V2 deployment wrapper, LeRobot examples, RealSense helpers, camera calibration, hand-eye calibration, gripper diagnostics, and small calibration records. See its local README for dependencies and execution order.
+

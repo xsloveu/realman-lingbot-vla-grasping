@@ -5,6 +5,7 @@
 - YAML training and deployment configurations.
 - LeRobot dataset `meta/info.json` and preprocessing manifests.
 - Model configuration, tokenizer configuration, safetensors index, and training-source YAML.
+- RealMan/RealSense source, calibration scripts, hand-eye transform, and small reference state.
 - Compact CSV/JSON experiment outputs.
 - Compressed loss and training-launcher logs.
 
@@ -16,6 +17,7 @@
 - V2-105/30 generated dataset and source images.
 - V2 attention-prefix/held-out splits.
 - Other training datasets and rollout videos.
+- WSL-side LeRobot datasets and captured camera folders.
 
 ### Robot Evaluation
 

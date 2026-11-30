@@ -1,3 +1,4 @@
+import os
 from scripts.cli_utils import run_command
 from sys import executable as PYTHON
 from pathlib import Path
@@ -23,10 +24,10 @@ ROBOT_RIGHT_ARM_ID = f'--robot.right_arm_id={RIGHT_ROBOT_ID}'
 
 # ==================== 推理服务器配置 ====================
 # 服务器使用 HTTPS，对应 WebSocket 应使用 wss://
-SERVER_HOST = "wss://1xtk5nkcyt1sd5bmakea100.funhpc.com"
-SERVER_PORT = 30499
+SERVER_HOST = os.environ.get("LINGBOT_SERVER_HOST", "ws://127.0.0.1")
+SERVER_PORT = int(os.environ.get("LINGBOT_SERVER_PORT", "8006"))
 SERVER_PATH = ""          # WebSocket 端点路径，如服务器要求特定路径请填写，例如: "ws" 或 "infer"
-USE_SSL = True            # 启用 wss://（host 已带 wss:// 前缀时此参数不影响实际协议，但建议保持 True）
+USE_SSL = SERVER_HOST.startswith("wss://")
 
 # ==================== LingBot-VLA 配置 ====================
 ROBOT_CONFIG_NAME = "bi_so102"      # configs/robot_configs/<name>.yaml

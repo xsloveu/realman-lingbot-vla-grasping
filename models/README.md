@@ -16,3 +16,8 @@ Download these from their upstream publishers:
 
 Their configuration, source training YAML, safetensors index, and checksum list are kept here. The actual `*.safetensors` files are listed in `artifacts/manifests/model_sha256.csv` and should be stored in a private backup or a private model-release location.
 
+The deployed client YOLO file was captured as
+`code/client_vla/vision_v2/weights/best.pt`. Its SHA-256 matches the
+`best_0915_plus_gripper_red.pt` capture in the manifest. The weight file itself is
+not committed.
+

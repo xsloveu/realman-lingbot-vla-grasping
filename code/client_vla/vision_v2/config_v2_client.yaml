@@ -1,0 +1,30 @@
+yolo_weight: ./weights/best.pt
+conf: 0.25
+iou: 0.45
+imgsz: 640
+device: cpu
+expand_ratio: 1.35
+outside_brightness: 0.55
+outside_saturation: 0.65
+blur_kernel: 7
+draw_boxes_on_image: true
+box_width: 3
+fallback_original_if_no_detection: true
+save_debug: false
+show_debug_window: true
+debug_window_name: V2 YOLO Attention Debug
+debug_dir: ./outputs_debug
+debug_every_n: 1
+max_debug_images: 500
+protect_classes:
+  - red_block
+  - blue_block
+  - yellow_block
+  - green_block
+  - orange_block
+  - black_block
+  - white_block
+  - purple_block
+  - gripper
+  - block
+  - big_block

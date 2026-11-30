@@ -1,0 +1,11 @@
+numpy>=2.2,<3
+opencv-python>=5.0,<6
+pyrealsense2>=2.58,<3
+ultralytics>=8.4,<9
+PyYAML>=6.0,<7
+Pillow>=12.0,<13
+websockets>=16.0,<17
+msgpack>=1.2,<2
+
+# The RealMan API is installed from the vendor RM_API2 package or source tree.
+

@@ -26,6 +26,9 @@ secrets*
 
 # Experiment outputs and intermediate files
 /outputs/
+**/runs/
+**/outputs_debug/
+**/v2_yolo_attention_process/
 wandb/
 lightning_logs/
 infer_logs/

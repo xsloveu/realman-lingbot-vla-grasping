@@ -8,6 +8,32 @@
 4. Do not reuse a checkpoint with a tokenizer or action normalization file from another dataset.
 5. Treat checked-in launch scripts as historical records; replace all `/path/to/...` prefixes.
 
+## Real-Robot Client
+
+The robot-side code is under `code/client_vla/`. Its requirements and environment variables are listed in `code/client_vla/README.md`.
+
+The actual execution chain is:
+
+```text
+RealSense RGB
+  -> V2 YOLO-Attention
+  -> observation dict
+  -> LingBot-VLA websocket policy
+  -> action chunk validation
+  -> RealMan low-speed execution
+```
+
+Start with the dry-run path:
+
+```bash
+python code/client_vla/robot_runtime/my_code/lingbotvla_realsense_robot_dryrun.py \
+  --dry-run \
+  --task "pick up the red block" \
+  --count 1
+```
+
+The camera calibration, point-pair eye-to-hand calibration, captured transform, and reference robot state are kept in `code/client_vla/robot_vision/`. They are specific to the captured setup and must be recomputed after mechanical or camera changes.
+
 ## V0 Seed Reproducibility
 
 Configuration files:

@@ -8,7 +8,8 @@ The repository is intentionally code-first. Training demonstrations, evaluation 
 
 - `code/lingbot-vla/`: LingBot-VLA source snapshot with the local training, LoRA export, data-loading, and deployment changes used in the experiments.
 - `code/lerobot/`: LeRobot source snapshot and the RealMan calibration, teleoperation, recording, replay, and inference examples.
-- `code/vision_v2/`: YOLO-Attention image preprocessing and V2 dataset construction utilities.
+- `code/client_vla/`: RealMan/RealSense client, V2 execution loop, camera calibration, hand-eye calibration, gripper tools, and LeRobot robot-side examples.
+- `code/vision_v2/`: server-side YOLO-Attention dataset construction and evaluation utilities.
 - `experiments/b_v2_shift/`: V2-105/30 training-prefix versus held-out diagnostic scripts and result tables.
 - `experiments/c_v0_seed_variance/`: two-seed V0 LoRA training configuration, loss logs, and offline evaluation outputs.
 - `experiments/d_blind_review/`: manifest-blind rating and Cohen's kappa tooling. The private video set and completed rater books are not included.
@@ -25,7 +26,7 @@ The repository is intentionally code-first. Training demonstrations, evaluation 
 - LoRA or YOLO weight tensors.
 - AutoDL credentials, SSH endpoints, API keys, and local absolute paths.
 
-See [docs/DATA_AND_WEIGHTS.md](docs/DATA_AND_WEIGHTS.md) for the private-asset inventory and checksums.
+See [docs/DATA_AND_WEIGHTS.md](docs/DATA_AND_WEIGHTS.md) for the private-asset inventory and checksums. The robot-side client is documented in [code/client_vla/README.md](code/client_vla/README.md).
 
 ## Environment
 
@@ -79,17 +80,17 @@ Start from the deployment scripts in `code/lingbot-vla/`, then replace model, no
 
 ## V2 Vision Preprocessing
 
-The V2 package keeps the original image inside YOLO-detected task-relevant boxes and suppresses the background before sending the image to the action policy.
+The client-side V2 package keeps the original image inside YOLO-detected task-relevant boxes and suppresses the background before sending the image to the action policy.
 
 ```bash
 pip install ultralytics
-python code/vision_v2/test_v2_preprocess_image.py \
+python code/client_vla/vision_v2/test_v2_preprocess_image.py \
   --image /path/to/frame.jpg \
-  --v2_config code/vision_v2/config_v2_client.yaml \
+  --v2_config code/client_vla/vision_v2/config_v2_client.yaml \
   --output /path/to/debug.jpg
 ```
 
-Place the YOLO weight file in the path specified by `config_v2_client.yaml`. Weight files are excluded from Git; checksums of the captured files are recorded in `artifacts/manifests/model_sha256.csv`.
+Place the YOLO weight file in `code/client_vla/vision_v2/weights/best.pt`. Weight files are excluded from Git; checksums of the captured files are recorded in `artifacts/manifests/model_sha256.csv`.
 
 ## Experiments
 

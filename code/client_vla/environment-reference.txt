@@ -1,0 +1,17 @@
+Capture date: 2026-11-30
+WSL distribution: Ubuntu-20.04
+Python: 3.10.20
+Conda environment: ros2_vla
+
+numpy: 2.2.6
+opencv-python: 5.0.0.93
+pyrealsense2: 2.58.3.10794
+ultralytics: 8.4.117
+websockets: 16.1.1
+msgpack: 1.2.1
+PyYAML: 6.0.3
+Pillow: 12.3.0
+
+RealMan API source revision: 9d75cc995f52095837dddca594531621be18cf7b
+Deployed YOLO best.pt SHA-256:
+4ebf0a09dd652e4f61a8d424ab7bb5d0692581be98c9597e2a47bccb6a2ed7fa

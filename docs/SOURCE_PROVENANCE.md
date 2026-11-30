@@ -19,9 +19,18 @@ The captured LeRobot tree was not a Git checkout and therefore has no trustworth
 ## Servers
 
 - The robot-client WSL environment was reachable. Its Linux filesystem contained only the base Miniconda installation and no project source in the searched user/root paths. No client source was imported from that machine.
+- A second robot-client WSL host contained `~/robort_vla`. Its client code, V2 package, calibration utilities, and reference state were captured on 2026-11-30.
+- The second WSL host also contained approximately 48 GB of build outputs, models, datasets, and archives. Only source, configuration, and small calibration records were imported.
 - The V2 server supplied the V2 training/export configurations and checkpoint metadata.
 - The random-seed server supplied the current LingBot-VLA source snapshot, V0 retraining material, and C-class outputs.
 - The YOLO-Attention package was recovered from the existing local offline revision package.
 
 Server addresses, usernames, passwords, and access keys are not recorded in this repository.
+
+## RealMan RM_API2
+
+- Upstream remote: <https://github.com/RealManRobot/RM_API2.git>
+- Captured revision: `9d75cc995f52095837dddca594531621be18cf7b`
+- The vendor package is not copied wholesale. Install it separately or set `RM_API2_ROOT`.
+- The local Python source patch is stored in `artifacts/patches/rm_api2-local-python.patch`.
 

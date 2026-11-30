@@ -1,0 +1,26 @@
+diff --git a/Python/Robotic_Arm/rm_ctypes_wrap.py b/Python/Robotic_Arm/rm_ctypes_wrap.py
+index f2d6026..01f8ebb 100644
+--- a/Python/Robotic_Arm/rm_ctypes_wrap.py
++++ b/Python/Robotic_Arm/rm_ctypes_wrap.py
+@@ -11,6 +11,8 @@
+ - 请勿直接修改此文件，除非您了解其内部实现并清楚修改可能带来的后果。  
+ """
+ 
++from __future__ import annotations
++
+ # __docformat__ = "restructuredtext"
+ 
+ # Begin preamble for Python
+diff --git a/Python/Robotic_Arm/rm_robot_interface.py b/Python/Robotic_Arm/rm_robot_interface.py
+index 7990099..f1276ef 100644
+--- a/Python/Robotic_Arm/rm_robot_interface.py
++++ b/Python/Robotic_Arm/rm_robot_interface.py
+@@ -16,6 +16,8 @@
+ -
+ """
+ 
++from __future__ import annotations
++
+ from .rm_ctypes_wrap import *
+ import ctypes
+ from typing import Callable, Tuple, Optional
