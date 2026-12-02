@@ -14,5 +14,5 @@
 - [x] Exclude model weights from the public repository; distribute only metadata and checksums.
 - [x] Exclude datasets and robot videos from the public repository; distribute only manifests and aggregated outcomes.
 
-The upload directory is already Git-ready. Do not drag in the surrounding paper workspace, the original `logs/` folders, or the model/data backups.
+The repository intentionally excludes the surrounding paper workspace, original `logs/` folders, and model/data backups.
 
