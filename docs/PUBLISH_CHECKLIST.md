@@ -10,9 +10,9 @@
 - [x] Sanitize the robot client's WSL paths and GPU service endpoint.
 - [x] Include RealMan client source and small calibration records.
 - [x] Exclude vendor binaries, client datasets, captures, and YOLO weight tensors.
-- [ ] Confirm the repository visibility and choose a public author/license policy.
-- [ ] Decide whether model weights will be distributed through Git LFS, Hugging Face, ModelScope, or a private institutional store.
-- [ ] Confirm that the dataset and robot videos may be redistributed before any future upload.
+- [x] Confirm public repository visibility and use the upstream-compatible Apache-2.0 author/license policy.
+- [x] Exclude model weights from the public repository; distribute only metadata and checksums.
+- [x] Exclude datasets and robot videos from the public repository; distribute only manifests and aggregated outcomes.
 
 The upload directory is already Git-ready. Do not drag in the surrounding paper workspace, the original `logs/` folders, or the model/data backups.
 

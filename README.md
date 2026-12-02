@@ -96,11 +96,7 @@ Place the YOLO weight file in `code/client_vla/vision_v2/weights/best.pt`. Weigh
 
 Brief commands and input/output contracts are documented in [docs/REPRODUCING_EXPERIMENTS.md](docs/REPRODUCING_EXPERIMENTS.md).
 
-The D-class blind-review tools are operational, but this repository does not claim a completed inter-rater result. A valid result requires:
-
-1. the 145 trial videos,
-2. two independently completed 145-row rating books, and
-3. the private blind-ID mapping used only after rating.
+The D-class blind-review tooling is included. The completed rating books, kappa outputs, adjudication records, and private blind-ID mapping are not included in this public repository; they form the editorial-verification portion of the submission package and remain private because they contain the private blind-ID mapping. The public tooling alone cannot reproduce the completed result without the 145 trial videos and the locked rating books.
 
 ## Provenance And Licensing
 
